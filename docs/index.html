@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Say It — Natural Spoken English Chrome Extension</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --green: #16a34a;
+      --soft-blue: #eff6ff;
+      --soft-green: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 36px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      text-align: center;
+    }
+
+    .badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge.green {
+      background: var(--soft-green);
+      color: var(--green);
+      border-color: #bbf7d0;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.2;
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 16px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      transition: background 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 4px 14px rgba(26, 115, 232, 0.25);
+    }
+
+    .btn-download:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .meta-note {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .install-section {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .install-section h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .install-intro {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+
+    .steps {
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-body strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 15px;
+    }
+
+    .step-body p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .copy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: #e2e8f0;
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .copy-pill:hover {
+      background: #cbd5e1;
+    }
+
+    .footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="badges">
+        <span class="badge">Chrome Extension Pack</span>
+        <span class="badge green">v1.2 · Manifest V3</span>
+      </div>
+      <h1>Say It — Natural Spoken English</h1>
+      <p class="subtitle">
+        Rewrite stiff or awkward sentences into native, natural, casual spoken English using Google Gemini — right from your browser popup or inline as you type.
+      </p>
+      <div class="cta-row">
+        <a class="btn-download" href="./say-it-extension.zip" download="say-it-extension.zip">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Extension (.zip)
+        </a>
+        <a class="btn-secondary" href="#install">How to Install</a>
+      </div>
+      <p class="meta-note">
+        Free &amp; open · Works on Google Chrome, Edge, Brave &amp; Chromium browsers · Bring your own Gemini API key
+      </p>
+    </section>
+
+    <section class="grid" aria-label="Features">
+      <div class="card">
+        <h3>Highlight or Paste in Popup</h3>
+        <p>Select text on any webpage or type into the extension popup, then click <strong>Make it Casual &amp; Natural</strong> for an instant rewrite.</p>
+      </div>
+      <div class="card">
+        <h3>Inline Auto-Suggest</h3>
+        <p>Enable auto-suggest to get a floating suggestion card with one-click <strong>Replace</strong> and <strong>Copy</strong> whenever you finish a sentence with a dot (<code>.</code>).</p>
+      </div>
+      <div class="card">
+        <h3>Private Local API Key</h3>
+        <p>Your Google Gemini API key is stored locally in <code>chrome.storage.local</code> and sent only to Google's Gemini API.</p>
+      </div>
+    </section>
+
+    <section class="install-section" id="install">
+      <h2>How to Install the Extension Pack</h2>
+      <p class="install-intro">Takes about 30 seconds in Chrome or any Chromium-based browser:</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <strong>Download &amp; Unzip</strong>
+            <p>Click <strong>Download Extension (.zip)</strong> above, then extract <code>say-it-extension.zip</code> to a folder on your computer.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <strong>Open Chrome Extensions</strong>
+            <p>Open a new tab and go to <button class="copy-pill" type="button" id="copyExtUrl" title="Click to copy">chrome://extensions</button> (click to copy) and turn on <strong>Developer mode</strong> in the top-right corner.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <strong>Load Unpacked</strong>
+            <p>Click <strong>Load unpacked</strong> in the top-left and select the extracted folder containing <code>manifest.json</code>.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <strong>Add Your Gemini API Key</strong>
+            <p>Pin <strong>Say It</strong> to your toolbar, open the popup, and paste your Google Gemini API key (<code>AIza...</code>) to start rewriting.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Say It v1.2 · <a href="https://github.com/jiyadkamal/say-it" target="_blank" rel="noopener">View source on GitHub</a></p>
+    </footer>
+  </main>
+
+  <script>
+    const copyBtn = document.getElementById("copyExtUrl");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText("chrome://extensions");
+          const prev = copyBtn.textContent;
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => { copyBtn.textContent = prev; }, 1400);
+        } catch {
+          // Clipboard may be unavailable in restricted contexts
+        }
+      });
+    }
+  </script>
+</body>
+</html>
